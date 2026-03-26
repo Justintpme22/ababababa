@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Alex Morgan — Portfolio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#0A0A0F;color:#E2E8F0;font-family:'Segoe UI',sans-serif;overflow-x:hidden;}
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-track{background:#0A0A0F;}
+  ::-webkit-scrollbar-thumb{background:#A78BFA;border-radius:3px;}
+  @keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity 0.7s ease,transform 0.7s ease;}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+
+const NAV=["About","Skills","Projects","Contact"];
+const SKILLS=[
+  {name:"React",level:92,color:"#61DAFB"},
+  {name:"Node.js",level:85,color:"#8CC84B"},
+  {name:"TypeScript",level:80,color:"#3178C6"},
+  {name:"Python",level:75,color:"#FFD43B"},
+  {name:"PostgreSQL",level:70,color:"#336791"},
+  {name:"Docker",level:65,color:"#2496ED"},
+];
+const PROJECTS=[
+  {title:"NeuralDash",desc:"Real-time ML model monitoring dashboard with live metrics, alerting, and team collaboration.",tags:["React","Python","WebSocket"],color:"#FF6B6B"},
+  {title:"CodeSync",desc:"Collaborative code editor with video chat, syntax highlighting, and AI-assisted debugging.",tags:["Node.js","TypeScript","WebRTC"],color:"#A78BFA"},
+  {title:"Cartographer",desc:"Open-source mapping tool for visualizing geospatial datasets with custom layer support.",tags:["React","MapboxGL","PostgreSQL"],color:"#34D399"},
+  {title:"Vaultify",desc:"End-to-end encrypted password manager with biometric auth and cross-device sync.",tags:["React Native","Rust","SQLite"],color:"#FBBF24"},
+];
+
+function App(){
+  const [active,setActive]=useState("About");
+  const [hovered,setHovered]=useState(null);
+  const [scrolled,setScrolled]=useState(false);
+  const [formData,setFormData]=useState({name:"",email:"",msg:""});
+  const [sent,setSent]=useState(false);
+
+  useEffect(()=>{
+    const onScroll=()=>setScrolled(window.scrollY>40);
+    window.addEventListener("scroll",onScroll);
+    return()=>window.removeEventListener("scroll",onScroll);
+  },[]);
+
+  useEffect(()=>{
+    const els=document.querySelectorAll(".reveal");
+    const obs=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add("visible");});
+    },{threshold:0.15});
+    els.forEach(el=>obs.observe(el));
+    return()=>obs.disconnect();
+  },[]);
+
+  useEffect(()=>{
+    const obs=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{if(e.isIntersecting)setActive(e.target.id);});
+    },{threshold:0.4});
+    NAV.forEach(n=>{const el=document.getElementById(n);if(el)obs.observe(el);});
+    return()=>obs.disconnect();
+  },[]);
+
+  const scrollTo=id=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"});
+
+  return(
+    <div>
+      {/* NAV */}
+      <nav style={{position:"fixed",top:0,left:0,right:0,zIndex:100,padding:"0 2rem",height:64,display:"flex",alignItems:"center",justifyContent:"space-between",background:scrolled?"rgba(10,10,15,0.9)":"transparent",backdropFilter:scrolled?"blur(12px)":"none",transition:"all 0.3s",borderBottom:scrolled?"1px solid rgba(167,139,250,0.15)":"none"}}>
+        <div style={{fontSize:"1.4rem",fontWeight:900,background:"linear-gradient(135deg,#A78BFA,#60A5FA)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",cursor:"pointer"}} onClick={()=>scrollTo("About")}>{"<Dev />"}</div>
+        <div style={{display:"flex",gap:"2rem"}}>
+          {NAV.map(n=>(
+            <span key={n} onClick={()=>scrollTo(n)} style={{cursor:"pointer",fontSize:"0.9rem",fontWeight:600,color:active===n?"#A78BFA":"#94A3B8",borderBottom:active===n?"2px solid #A78BFA":"2px solid transparent",paddingBottom:2,transition:"all 0.2s",letterSpacing:"0.5px"}}>{n}</span>
+          ))}
+        </div>
+      </nav>
+
+      {/* HERO */}
+      <div style={{minHeight:"100vh",display:"flex",flexDirection:"column",justifyContent:"center",padding:"0 10vw",position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",inset:0,background:"radial-gradient(ellipse 60% 50% at 70% 40%,rgba(167,139,250,0.12) 0%,transparent 70%)",pointerEvents:"none"}}/>
+        <div style={{fontSize:"0.85rem",fontWeight:700,letterSpacing:"3px",color:"#A78BFA",textTransform:"uppercase",marginBottom:"1rem"}}>👋 Available for work</div>
+        <h1 style={{fontSize:"clamp(3rem,8vw,6rem)",fontWeight:900,lineHeight:1.05,letterSpacing:"-2px",marginBottom:"1rem"}}>
+          <span style={{background:"linear-gradient(135deg,#fff 30%,#A78BFA 70%)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>Alex Morgan</span>
+          <br/>
+          <span style={{color:"#475569",fontSize:"0.55em",fontWeight:700}}>Full-Stack Engineer</span>
+        </h1>
+        <p style={{fontSize:"clamp(1rem,2.5vw,1.3rem)",color:"#94A3B8",maxWidth:520,lineHeight:1.7,marginBottom:"2.5rem"}}>I craft performant, beautiful web experiences — from pixel-perfect UIs to scalable backend systems.</p>
+        <div style={{display:"flex",gap:"1rem",flexWrap:"wrap"}}>
+          <button onClick={()=>scrollTo("Projects")} style={{padding:"0.85rem 2rem",borderRadius:50,background:"linear-gradient(135deg,#A78BFA,#60A5FA)",color:"#fff",fontWeight:700,border:"none",cursor:"pointer",fontSize:"0.95rem",boxShadow:"0 4px 24px rgba(167,139,250,0.35)"}}>View My Work</button>
+          <button onClick={()=>scrollTo("Contact")} style={{padding:"0.85rem 2rem",borderRadius:50,background:"transparent",color:"#A78BFA",fontWeight:700,border:"2px solid rgba(167,139,250,0.5)",cursor:"pointer",fontSize:"0.95rem"}}>Get In Touch</button>
+        </div>
+        <div style={{position:"absolute",bottom:40,left:"50%",transform:"translateX(-50%)",display:"flex",flexDirection:"column",alignItems:"center",gap:6,opacity:0.4,animation:"bounce 2s infinite"}}>
+          <span style={{fontSize:"0.75rem",letterSpacing:2,color:"#A78BFA"}}>SCROLL</span>
+          <span>↓</span>
+        </div>
+      </div>
+
+      {/* ABOUT */}
+      <section id="About" className="reveal" style={{padding:"6rem 10vw"}}>
+        <div style={{fontSize:"0.8rem",fontWeight:800,letterSpacing:"4px",color:"#A78BFA",textTransform:"uppercase",marginBottom:"0.75rem"}}>Who I Am</div>
+        <h2 style={{fontSize:"clamp(2rem,4vw,3rem)",fontWeight:900,letterSpacing:"-1px",marginBottom:"3rem"}}>About Me</h2>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"4rem",alignItems:"center"}}>
+          <div>
+            <p style={{fontSize:"1.05rem",color:"#94A3B8",lineHeight:1.9,marginBottom:"1.2rem"}}>Hi! I'm Alex — a full-stack engineer with 5+ years of experience building products that people love. I specialise in React, Node.js, and cloud-native architectures.</p>
+            <p style={{fontSize:"1.05rem",color:"#94A3B8",lineHeight:1.9}}>When I'm not coding, you'll find me contributing to open source, writing dev blog posts, or hiking somewhere with bad cell service.</p>
+          </div>
+          <div style={{background:"linear-gradient(135deg,rgba(167,139,250,0.08),rgba(96,165,250,0.08))",border:"1px solid rgba(167,139,250,0.15)",borderRadius:20,padding:"2rem"}}>
+            <div style={{display:"flex",gap:"2rem",marginBottom:"1.5rem"}}>
+              {[["5+","Years Exp."],["40+","Projects"],["12+","OSS Contribs"]].map(([n,l])=>(
+                <div key={l} style={{textAlign:"center"}}>
+                  <div style={{fontSize:"2rem",fontWeight:900,background:"linear-gradient(135deg,#A78BFA,#60A5FA)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>{n}</div>
+                  <div style={{fontSize:"0.8rem",color:"#64748B",fontWeight:600}}>{l}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{borderTop:"1px solid rgba(167,139,250,0.15)",paddingTop:"1.2rem"}}>
+              {["Building cool things since 2019","Remote-first & async-friendly","Clean code evangelist","Coffee-fueled creator ☕"].map(t=>(
+                <div key={t} style={{display:"flex",alignItems:"center",gap:"0.6rem",marginBottom:"0.6rem",fontSize:"0.9rem",color:"#94A3B8"}}>
+                  <span style={{color:"#A78BFA",fontWeight:700}}>▸</span>{t}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SKILLS */}
+      <section id="Skills" className="reveal" style={{padding:"6rem 10vw",background:"rgba(167,139,250,0.03)"}}>
+        <div style={{fontSize:"0.8rem",fontWeight:800,letterSpacing:"4px",color:"#A78BFA",textTransform:"uppercase",marginBottom:"0.75rem"}}>What I Know</div>
+        <h2 style={{fontSize:"clamp(2rem,4vw,3rem)",fontWeight:900,letterSpacing:"-1px",marginBottom:"3rem"}}>Skills & Stack</h2>
+        <div style={{maxWidth:680}}>
+          {SKILLS.map((sk,i)=>(
+            <div key={sk.name} style={{marginBottom:"1.4rem"}} onMouseEnter={()=>setHovered(i)} onMouseLeave={()=>setHovered(null)}>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:6,fontSize:"0.9rem",fontWeight:600}}>
+                <span style={{color:hovered===i?"#E2E8F0":"#94A3B8",transition:"color 0.2s"}}>{sk.name}</span>
+                <span style={{color:sk.color,fontWeight:700}}>{sk.level}%</span>
+              </div>
+              <div style={{background:"rgba(255,255,255,0.05)",borderRadius:4,overflow:"hidden",height:8}}>
+                <div style={{height:8,borderRadius:4,background:hovered===i?sk.color:`${sk.color}60`,width:`${sk.level}%`,transition:"background 0.3s"}}/>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* PROJECTS */}
+      <section id="Projects" className="reveal" style={{padding:"6rem 10vw"}}>
+        <div style={{fontSize:"0.8rem",fontWeight:800,letterSpacing:"4px",color:"#A78BFA",textTransform:"uppercase",marginBottom:"0.75rem"}}>What I've Built</div>
+        <h2 style={{fontSize:"clamp(2rem,4vw,3rem)",fontWeight:900,letterSpacing:"-1px",marginBottom:"3rem"}}>Projects</h2>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:"1.5rem"}}>
+          {PROJECTS.map((p,i)=>(
+            <div key={p.title} onMouseEnter={()=>setHovered(`p${i}`)} onMouseLeave={()=>setHovered(null)} style={{background:hovered===`p${i}`?"rgba(255,255,255,0.05)":"rgba(255,255,255,0.02)",border:`1px solid ${hovered===`p${i}`?p.color+"60":"rgba(255,255,255,0.07)"}`,borderRadius:20,padding:"1.75rem",cursor:"pointer",transition:"all 0.3s",transform:hovered===`p${i}`?"translateY(-6px)":"none"}}>
+              <div style={{width:40,height:4,borderRadius:2,background:p.color,marginBottom:"1rem"}}/>
+              <div style={{fontSize:"1.2rem",fontWeight:800,marginBottom:"0.6rem"}}>{p.title}</div>
+              <div style={{fontSize:"0.9rem",color:"#94A3B8",lineHeight:1.7,marginBottom:"1.2rem"}}>{p.desc}</div>
+              <div style={{display:"flex",gap:"0.5rem",flexWrap:"wrap"}}>
+                {p.tags.map(t=>(
+                  <span key={t} style={{padding:"0.25rem 0.75rem",borderRadius:50,fontSize:"0.75rem",fontWeight:700,background:`${p.color}18`,color:p.color,border:`1px solid ${p.color}40`}}>{t}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CONTACT */}
+      <section id="Contact" className="reveal" style={{padding:"6rem 10vw",textAlign:"center"}}>
+        <div style={{fontSize:"0.8rem",fontWeight:800,letterSpacing:"4px",color:"#A78BFA",textTransform:"uppercase",marginBottom:"0.75rem"}}>Say Hello</div>
+        <h2 style={{fontSize:"clamp(2rem,4vw,3rem)",fontWeight:900,letterSpacing:"-1px",marginBottom:"3rem"}}>Get In Touch</h2>
+        {sent?(
+          <div style={{background:"linear-gradient(135deg,rgba(167,139,250,0.06),rgba(96,165,250,0.06))",border:"1px solid rgba(167,139,250,0.15)",borderRadius:24,padding:"3rem",maxWidth:600,margin:"0 auto",textAlign:"center"}}>
+            <div style={{fontSize:"3rem",marginBottom:"1rem"}}>🎉</div>
+            <div style={{fontSize:"1.3rem",fontWeight:800,marginBottom:"0.5rem"}}>Message Sent!</div>
+            <div style={{color:"#94A3B8"}}>Thanks for reaching out — I'll get back to you soon.</div>
+          </div>
+        ):(
+          <div style={{background:"linear-gradient(135deg,rgba(167,139,250,0.06),rgba(96,165,250,0.06))",border:"1px solid rgba(167,139,250,0.15)",borderRadius:24,padding:"3rem",maxWidth:600,margin:"0 auto"}}>
+            {[["name","Your Name","text"],["email","Your Email","email"]].map(([k,ph,t])=>(
+              <input key={k} type={t} placeholder={ph} value={formData[k]} onChange={e=>setFormData(p=>({...p,[k]:e.target.value}))} style={{width:"100%",background:"rgba(255,255,255,0.04)",border:"1px solid rgba(167,139,250,0.2)",borderRadius:12,padding:"0.9rem 1.1rem",color:"#E2E8F0",fontSize:"0.95rem",outline:"none",marginBottom:"1rem",boxSizing:"border-box"}}/>
+            ))}
+            <textarea placeholder="Your Message" value={formData.msg} onChange={e=>setFormData(p=>({...p,msg:e.target.value}))} style={{width:"100%",background:"rgba(255,255,255,0.04)",border:"1px solid rgba(167,139,250,0.2)",borderRadius:12,padding:"0.9rem 1.1rem",color:"#E2E8F0",fontSize:"0.95rem",outline:"none",marginBottom:"1.5rem",resize:"vertical",minHeight:120,boxSizing:"border-box",fontFamily:"inherit"}}/>
+            <button onClick={()=>{if(formData.name&&formData.email)setSent(true);}} style={{padding:"0.85rem 2rem",borderRadius:50,background:"linear-gradient(135deg,#A78BFA,#60A5FA)",color:"#fff",fontWeight:700,border:"none",cursor:"pointer",fontSize:"1rem",width:"100%"}}>Send Message →</button>
+          </div>
+        )}
+      </section>
+
+      <footer style={{textAlign:"center",padding:"2rem",borderTop:"1px solid rgba(255,255,255,0.06)",color:"#475569",fontSize:"0.85rem"}}>
+        © 2026 Alex Morgan · Designed with ❤️
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
